@@ -16,7 +16,6 @@
         {
           "id": "Qwen3.8-27b",
           "name": "Qwen3.8 27b",
-          "reasoning": true,
           "input": ["text", "image"],
           "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
           "contextWindow": 262144,
@@ -25,7 +24,14 @@
         {
           "id": "GLM-5.3-Flash",
           "name": "GLM 5.3 Flash",
-          "reasoning": false,
+          "input": ["text", "image"],
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+          "contextWindow": 262144,
+          "maxTokens": 32768
+        },
+        {
+          "id": "Hy4-Flash",
+          "name": "hy4-flash",
           "input": ["text", "image"],
           "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
           "contextWindow": 262144,
