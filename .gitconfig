@@ -9,3 +9,5 @@
 # .gitconfig.local.example to ~/.gitconfig.local and fill it in.
 [include]
 	path = ~/.gitconfig.local
+[pull]
+	rebase = true
