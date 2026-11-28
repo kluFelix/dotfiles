@@ -28,6 +28,19 @@
         "baseURL": "http://192.168.112.200:11434/v1"
       },
       "models": {
+        "Inkling-2-Mini": {
+          "name": "Inkling-2-Mini",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
+        },
+
         "Qwen3.8-27b": {
           "name": "Qwen3.8 27b",
           "capabilities": {
@@ -35,26 +48,6 @@
             "input": ["text", "image"],
             "output": ["text"]
           },
-          "variants": [
-            {
-              "id": "xhigh",
-              "body": {
-                "reasoning_effort": "xhigh"
-              }
-            },
-            {
-              "id": "med",
-              "body": {
-                "reasoning_effort": "medium"
-              }
-            },
-            {
-              "id": "low",
-              "body": {
-                "reasoning_effort": "low"
-              }
-            }
-          ],
           "limit": {
             "context": 262144,
             "output": 32768
