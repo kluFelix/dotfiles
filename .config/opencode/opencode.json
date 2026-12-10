@@ -28,6 +28,18 @@
         "baseURL": "http://192.168.112.200:11434/v1"
       },
       "models": {
+        "Qwen4-35B-A3B": {
+          "name": "Qwen4 35B A3B",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
+        },
         "Inkling-2-Mini": {
           "name": "Inkling-2-Mini",
           "capabilities": {

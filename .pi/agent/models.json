@@ -14,6 +14,20 @@
       },
       "models": [
         {
+          "id": "Qwen4-35B-A3B",
+          "name": "Qwen4 35B A3B",
+          "input": ["text", "image"],
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+          "samplingParamsByThinkingLevel": {
+            "off": { "temperature": 0.7, "top_p": 0.8, "presence_penalty": 1.5 },
+            "low": { "temperature": 0.85, "top_p": 0.9 },
+            "high": { "temperature": 0.95, "top_p": 0.95 },
+            "xhigh": { "temperature": 1.0, "top_p": 0.95 }
+          },
+          "contextWindow": 262144,
+          "maxTokens": 32768
+        },
+        {
           "id": "Inkling-2-Mini",
           "name": "Inkling-2-Mini",
           "input": ["text", "image"],
