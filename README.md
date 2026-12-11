@@ -6,14 +6,14 @@ Personal configuration for my development environment: **NeoVim**, **zsh**, **tm
 
 ## Installation
 
-Deployment is handled with [GNU Stow](https://www.gnu.org/software/stow/). Stow symlinks each config into place and **merges** into existing directories, so it safely layers `.config/{nvim,tmux,opencode,alacritty,foot,PrusaSlicer,openshell}` into a `~/.config` that already holds other apps. Non-config repo files (`.git`, `README.md`, `.gitignore`), the git-tracked-but-not-deployed `AGENTS.md`, generated `node_modules/` trees (opencode's plugin deps — they would collide with the copies npm already installed in `~/.config/opencode`) and the generated `dev-policy.rendered.yaml` (openshell's rendered sandbox policy, see [OpenShell](#openshell)) are skipped via the repo-root `.stow-local-ignore`. Stow uses that file *instead of* its built-in defaults, so it re-lists them.
+Deployment is handled with [GNU Stow](https://www.gnu.org/software/stow/). Stow symlinks each config into place and **merges** into existing directories, so it safely layers `.config/{nvim,tmux,opencode,alacritty,foot,PrusaSlicer,openshell}` into a `~/.config` that already holds other apps. Non-config repo files (`.git`, `README.md`, `.gitignore`), the git-tracked-but-not-deployed `AGENTS.md` and generated `node_modules/` trees (opencode's plugin deps — they would collide with the copies npm already installed in `~/.config/opencode`) are skipped via the repo-root `.stow-local-ignore`. Stow uses that file *instead of* its built-in defaults, so it re-lists them.
 
 ```sh
 cd ~/dotfiles   # wherever you cloned the repo
 stow .
 ```
 
-Re-running is safe. To undo, run `stow -D .` (add `-n -v2` for a dry run first). Then install the [tools](#tools-configured) below; NeoVim bootstraps [lazy.nvim](https://github.com/folke/lazy.nvim) and its plugins automatically on first launch.
+Re-running is safe. To undo, run `stow -D .` (add `-n -v2` for a dry run first). On a machine where `~/.pi` does not exist yet, deploy with `stow --no-folding .`: plain `stow .` would fold the whole directory into a single symlink, and pi then writes its credential store and sessions *into this repo* (git-ignored, but still wrong). Then install the [tools](#tools-configured) below; NeoVim bootstraps [lazy.nvim](https://github.com/folke/lazy.nvim) and its plugins automatically on first launch.
 
 ## Tools
 
