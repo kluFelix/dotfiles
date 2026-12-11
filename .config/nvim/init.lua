@@ -1,5 +1,6 @@
 require "options"
 require "mdformat"
+require "dadbod_markdown"
 
 -- vim-fugitive only defines `:G` when it doesn't already exist, so claiming the
 -- command before plugins load is the sanctioned way to take it over.
