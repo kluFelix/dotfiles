@@ -92,6 +92,12 @@ vim.keymap.set("x", "<leader>p", [["_dP]])
 vim.keymap.set({"n", "v"}, "<leader>y", [["+y]])
 vim.keymap.set("n", "<leader>Y", [["+Y]])
 
+-- resize splits with Ctrl+arrow keys (tmux doesn't bind these)
+vim.keymap.set("n", "<C-Up>",    "<cmd>resize +2<cr>",         { desc = "Window taller" })
+vim.keymap.set("n", "<C-Down>",  "<cmd>resize -2<cr>",         { desc = "Window shorter" })
+vim.keymap.set("n", "<C-Left>",  "<cmd>vertical resize -2<cr>", { desc = "Window narrower" })
+vim.keymap.set("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Window wider" })
+
 
 ------------------------
 -- Pluing Keybindings --
