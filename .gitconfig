@@ -9,5 +9,7 @@
 # .gitconfig.local.example to ~/.gitconfig.local and fill it in.
 [include]
 	path = ~/.gitconfig.local
+[init]
+	defaultBranch = main
 [pull]
 	rebase = true
