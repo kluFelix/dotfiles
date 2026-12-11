@@ -59,14 +59,29 @@ export EDITOR=nvim
 #   sbx               -> shell in the sandbox, at $PWD
 #   sbx pi            -> straight into a harness (also: sbx opencode, sbx rg, sbx -- git status)
 #   SBX=other sbx ... -> pick a different sandbox (default: dev-sandbox, see build-sandbox.sh)
+# The sandbox's home is /sandbox and ~/dev, ~/sbx, ~/dotfiles, ~/.config/nixos are
+# mounted there, so run sbx from inside one of those: $PWD is mapped accordingly.
 if command -v openshell >/dev/null; then
     sbx() {
         local name="${SBX:-dev-sandbox}"
+        # Map $PWD into the sandbox's /sandbox home. Only the mounted roots map to
+        # something that exists in there; anywhere else under $HOME (or outside it)
+        # would name a path the sandbox has never seen.
+        local wd rel mounted=0
+        for rel in dotfiles dev sbx .config/nixos; do
+            [[ $PWD == "$HOME/$rel" || $PWD == "$HOME/$rel"/* ]] && mounted=1 && break
+        done
+        if [[ $PWD == "$HOME" || $mounted == 1 ]]; then
+            wd="${PWD/#$HOME//sandbox}"
+        else
+            wd="/sandbox"
+            echo "sbx: $PWD is not one of the mounted directories (~/dotfiles, ~/dev, ~/sbx, ~/.config/nixos) — starting in /sandbox instead" >&2
+        fi
 
         if (( $# == 0 )); then
-            openshell sandbox exec "$name" --workdir "$PWD" -- bash -l
+            openshell sandbox exec "$name" --workdir "$wd" -- bash -l
         else
-            openshell sandbox exec "$name" --workdir "$PWD" -- "$@"
+            openshell sandbox exec "$name" --workdir "$wd" -- "$@"
         fi
     }
 fi

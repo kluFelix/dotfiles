@@ -1,16 +1,13 @@
 version: 1
 
-# Generated input, not the policy itself: every path below starts with the
-# home-directory token that build-sandbox.sh replaces with the real home directory,
-# and only the result — dev-policy.rendered.yaml (git- *and* Stow-ignored) — is what
-# gets passed to `--policy`. So the tracked file stays valid on any account or
-# machine, and editing it (rather than the render) is the right thing to do.
+# The policy itself: paths here are *container* paths and must name the same set
+# as the mount targets in build-sandbox.sh — the script compares the two and
+# refuses to build if they differ. The host side of each mount is spelled there
+# with the @HOME@ token; nothing machine-specific is committed.
 #
-# Never hand this file to `openshell policy set`: the token would be sealed as a
-# literal path and nothing here would ever match again.
-#
-# The mount list in that script and the paths here must name the same set of paths —
-# the script compares the two and refuses to build if they differ.
+# The sandbox's home directory is /sandbox itself: the dotfiles repo is mounted
+# read-only at /sandbox/dotfiles and the image symlinks its config files from
+# there, so no host path appears in this file at all.
 
 # Trusting Landlock as the only filesystem boundary -> fail closed instead of the default fail-open
 landlock:
@@ -19,20 +16,15 @@ landlock:
 filesystem_policy:
   include_workdir: true                 # /sandbox = pi agent dir, opencode db/cache, npm cache
   read_only:
-    - @HOME@/dotfiles
-    - @HOME@/.gitconfig
-    - @HOME@/.gitconfig.local
-    - @HOME@/.config/opencode/opencode.json
-    - @HOME@/.pi/agent/models.json
-    - @HOME@/.pi/agent/settings.json
-    - @HOME@/.pi/agent/mcp.json
+    - /sandbox/dotfiles                 # host repo; the image symlinks configs out of it
+    - /sandbox/.gitconfig.local
   # Your project roots. Add yours here AND in build-sandbox.sh's mount list (the
   # script refuses to build when the two name different paths, and checks that each
   # one exists on the host).
   read_write:
-    - @HOME@/dev
-    - @HOME@/sbx
-    - @HOME@/.config/nixos
+    - /sandbox/dev
+    - /sandbox/sbx
+    - /sandbox/.config/nixos
 
 network_policies:
   # The LAN box that runs llama-swap (11434, what opencode.json and

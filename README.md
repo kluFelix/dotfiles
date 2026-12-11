@@ -30,9 +30,9 @@ Re-running is safe. To undo, run `stow -D .` (add `-n -v2` for a dry run first).
 | `ripgrep`                 | Telescope live-grep                                                                                                 |
 | `direnv`                  | the prompt reacts to `.envrc`; optional, guarded                                                                    |
 | language servers          | see [NeoVim → LSP](#lsp)                                                                                            |
-| `node` / `npx`            | opencode plugins, the npx-backed MCP servers and the pi install                                                                      |
-| `openshell`               | sandboxed agent execution, see [OpenShell](#openshell)                                                                              |
-| `docker`                  | building the sandbox image (see [OpenShell](#openshell))                                                                            |
+| `node` / `npx`            | opencode plugins, the npx-backed MCP servers and the pi install                                                     |
+| `openshell`               | sandboxed agent execution, see [OpenShell](#openshell)                                                              |
+| `docker`                  | building the sandbox image (see [OpenShell](#openshell))                                                            |
 
 Anything not installed is skipped rather than erroring: optional integrations (`direnv`, and openshell's `sbx` function) are guarded in `.zshrc`, so the same file works on a bare machine.
 
@@ -143,12 +143,12 @@ Nothing to configure — it activates whenever opencode runs inside a tmux pane.
 
 [pi](https://pi.dev) is a second terminal coding agent, pointed at the same on-prem models as opencode. Its config is the root-level `.pi/agent/` directory → `~/.pi/agent/`; install the CLI itself with `npm i -g @earendil-works/pi-coding-agent`.
 
-| File | What it does |
-|------|--------------|
-| `models.json` | the llama-swap endpoint and both models, mirrored from `opencode.json` — `llama-swap/Qwen3.8-27b` is the default model |
-| `settings.json` | theme, mermaid rendering, and the `pi-advisor-flow` package |
-| `advisor.json` | a second model reviews the agent's work: `llama-swap/GLM-5.3-Flash`, the chat model. GLM has no reasoning variant in this setup — point `advisor` at the Qwen model if you want the advisor to reason. |
-| `mcp.json` | the Firecrawl entry from `opencode.json` in pi's format (`environment` → `env`, command array → `command`/`args`) |
+| File            | What it does                                                                                                                                                                                           |
+|-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `models.json`   | the llama-swap endpoint and both models, mirrored from `opencode.json` — `llama-swap/Qwen3.8-27b` is the default model                                                                                 |
+| `settings.json` | theme, mermaid rendering, and the `pi-advisor-flow` package                                                                                                                                            |
+| `advisor.json`  | a second model reviews the agent's work: `llama-swap/GLM-5.3-Flash`, the chat model. GLM has no reasoning variant in this setup — point `advisor` at the Qwen model if you want the advisor to reason. |
+| `mcp.json`      | the Firecrawl entry from `opencode.json` in pi's format (`environment` → `env`, command array → `command`/`args`)                                                                                      |
 
 The sandbox reads this same file, so there is no second copy to keep in sync. Check connections with `pi mcp list`, or `/mcp` inside a session.
 
@@ -156,12 +156,12 @@ The sandbox reads this same file, so there is no second copy to keep in sync. Ch
 
 `openshell` runs an agent in a Landlock-sealed Docker sandbox instead of on the host, so it can only reach what this directory says it may.
 
-| File | What it does |
-|------|--------------|
-| `gateway.toml` | gateway config: docker driver with bind mounts (`resource_admission` off is required for bind mounts) |
-| `Dockerfile.dev` | the image: `node`-slim + pi + opencode, with `/sandbox` symlinks to the host config files |
-| `dev-policy.yaml` | the policy: what is read-only, what is writable, which hosts are reachable |
-| `build-sandbox.sh` | renders the policy, builds the image, recreates the sandbox |
+| File               | What it does                                                                                          |
+|--------------------|-------------------------------------------------------------------------------------------------------|
+| `gateway.toml`     | gateway config: docker driver with bind mounts (`resource_admission` off is required for bind mounts) |
+| `Dockerfile.dev`   | the image: `node`-slim + pi + opencode; symlinks its config files out of the mounted dotfiles repo    |
+| `dev-policy.yaml`  | the policy: what is read-only, what is writable, which hosts are reachable                            |
+| `build-sandbox.sh` | builds the image, checks mounts/policy/symlinks against each other, recreates the sandbox             |
 
 ```sh
 ~/.config/openshell/build-sandbox.sh   # build + recreate (default sandbox name: dev-sandbox)
@@ -170,14 +170,15 @@ sbx pi                                 # run it there; also: sbx opencode, sbx -
 SBX=other sbx                          # a different sandbox
 ```
 
+The sandbox's home directory is `/sandbox` itself: the dotfiles repo is mounted read-only at `/sandbox/dotfiles`, project directories are mounted writable at their own path, and `$HOME` inside the container resolves to `/sandbox` — nothing of the host's home is visible. `sbx` maps `$PWD` the same way, so run it from inside one of the mounted directories.
+
 Defaults, in short:
 
-- **read-only** — `~/dotfiles`, `~/.gitconfig` + `~/.gitconfig.local`, `opencode.json` and the four `~/.pi/agent/*.json` files. The image symlinks them into `/sandbox`, so an agent can read its own config but cannot rewrite your dotfiles.
-- **read-write** — `~/dev`, plus whatever directory you run `sbx` from.
+- **read-only** — the dotfiles repo (`/sandbox/dotfiles`, including `.gitconfig` and the agent configs the image symlinks out of it) and `~/.gitconfig.local`. An agent can read its own config but cannot rewrite your dotfiles.
+- **read-write** — `~/dev`, `~/sbx` and `~/.config/nixos`, mapped to `/sandbox/dev`, `/sandbox/sbx` and `/sandbox/.config/nixos`.
 - **network** — the llama-swap/Firecrawl box on the LAN, npm and PyPI (read-only), `github.com` for research and `git pull`. `git-receive-pack` is denied, so a push cannot leave the sandbox.
 
-Three things to know before editing:
+Two things to know before editing:
 
-1. `dev-policy.yaml` is a *template*: paths are spelled `@HOME@/...` and `build-sandbox.sh` substitutes `$HOME` into `dev-policy.rendered.yaml` (git- and Stow-ignored, never hand-edited). Never hand the template itself to `openshell policy set` — the token would be sealed as a literal path.
-2. That file's path list and the mount list in `build-sandbox.sh` must name the same paths, and each must exist on the host. The script checks both (plus that every `/sandbox` symlink has a mount behind it) and refuses to build otherwise — so add your own project directories to **both**.
-3. Landlock seals at exec: policy edits only apply to a freshly recreated sandbox, and `cat dev-policy.rendered.yaml` shows exactly what was applied.
+1. `dev-policy.yaml` names *container* paths; the mount list in `build-sandbox.sh` names host paths (as `@HOME@/...`) and their `/sandbox/...` targets. Both sets and every `/sandbox` symlink in the image must agree — the script compares all three and refuses to build otherwise, so add a new project directory to **both** the mount list and the policy.
+2. Landlock seals at exec: policy edits only apply to a freshly recreated sandbox.
