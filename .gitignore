@@ -42,3 +42,6 @@ node_modules
 
 # opencode's local auth credential (plaintext password), written by opencode itself
 .config/opencode/service.json
+
+# tmux plugins (tpm + installed plugins), cloned on demand by tmux.conf
+.config/tmux/plugins/
