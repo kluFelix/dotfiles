@@ -2,7 +2,7 @@
   "mcpServers": {
     "firecrawl": {
       "command": "sh",
-      "args": ["-c", "if [ ! -w \"$HOME\" ]; then npm_config_cache=\"$PWD/.npm-cache\"; export npm_config_cache; fi; if command -v npx >/dev/null 2>&1; then exec npx -y firecrawl-mcp@3.33.2; else exec nix shell nixpkgs#nodejs --command npx -y firecrawl-mcp@3.33.2; fi"],
+      "args": ["-c", "if [ ! -w \"$HOME\" ]; then npm_config_cache=\"$PWD/.npm-cache\"; export npm_config_cache; fi; if command -v npx >/dev/null 2>&1; then exec npx -y firecrawl-mcp@3.43.1; else exec nix shell nixpkgs#nodejs --command npx -y firecrawl-mcp@3.43.1; fi"],
       "env": {
         "FIRECRAWL_API_URL": "http://192.168.112.200:3002"
       },
